@@ -1,0 +1,10 @@
+export { default as Header } from './Header';
+export { default as Footer } from './Footer';
+export { default as Hero } from './Hero';
+export { default as Features } from './Features';
+export { default as LearningCategories } from './LearningCategories';
+export { default as CTASection } from './CTASection';
+export { default as PricingCards } from './PricingCards';
+export { default as TrustBadges } from './TrustBadges';
+export { default as FAQ } from './FAQ';
+export { default as PricingCTA } from './PricingCTA';

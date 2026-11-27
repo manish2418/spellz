@@ -1,0 +1,146 @@
+// Spellzy Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Parent/Guardian account
+model Parent {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String?
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Subscription status
+  isPaid        Boolean  @default(false)
+  trialEndsAt   DateTime?
+  
+  // Consent tracking (COPPA)
+  consentGiven  Boolean  @default(false)
+  consentAt     DateTime?
+  
+  children      Child[]
+  sessions      Session[]
+}
+
+// Child profile
+model Child {
+  id            String   @id @default(uuid())
+  name          String
+  age           Int
+  grade         String   // K, 1, 2, 3, 4, 5+
+  
+  // Selected buddy letter
+  buddyLetter   String?
+  buddyName     String?
+  
+  // Current position in curriculum
+  currentStage  Int      @default(1)
+  currentUnit   Int      @default(1)
+  currentStep   Int      @default(1)
+  
+  // Settings
+  calmMode      Boolean  @default(false)
+  muted         Boolean  @default(false)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  parentId      String
+  parent        Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  
+  // Progress tracking
+  assessmentAnswers AssessmentAnswer[]
+  lessonProgress    LessonProgress[]
+  wordProgress      WordProgress[]
+  skillProgress     SkillProgress[]
+}
+
+// Session for auth
+model Session {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  
+  parentId  String
+  parent    Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+}
+
+// Assessment/placement check answers
+model AssessmentAnswer {
+  id            String   @id @default(uuid())
+  questionId    String
+  skillId       String
+  response      String
+  isCorrect     Boolean
+  responseTime  Int?     // milliseconds
+  createdAt     DateTime @default(now())
+  
+  childId       String
+  child         Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+// Lesson progress tracking
+model LessonProgress {
+  id            String   @id @default(uuid())
+  stageId       Int
+  unitId        Int
+  stepType      String   // meet, find, build, spell, challenge
+  itemId        String
+  
+  // Response tracking
+  response      String
+  isCorrect     Boolean
+  attempts      Int      @default(1)
+  hintsUsed     Int      @default(0)
+  outcome       String   // own, prompt, hint, guided, missed
+  
+  createdAt     DateTime @default(now())
+  
+  childId       String
+  child         Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+}
+
+// Individual word mastery
+model WordProgress {
+  id            String   @id @default(uuid())
+  word          String
+  graphemes     String   // JSON array of graphemes
+  
+  // Mastery status
+  status        String   @default("practicing") // practicing, mastered
+  correctCount  Int      @default(0)
+  totalAttempts Int      @default(0)
+  lastSeen      DateTime @default(now())
+  
+  // First mastered date
+  masteredAt    DateTime?
+  
+  childId       String
+  child         Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  
+  @@unique([childId, word])
+}
+
+// Skill-level progress
+model SkillProgress {
+  id            String   @id @default(uuid())
+  skillId       String
+  skillName     String
+  
+  // Progress
+  demonstrated  Boolean  @default(false)
+  strength      String   @default("unknown") // unknown, weak, developing, strong
+  
+  childId       String
+  child         Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  
+  @@unique([childId, skillId])
+}

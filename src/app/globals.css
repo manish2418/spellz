@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+:root {
+  /* Primary colors */
+  --purple: #4F46E5;
+  --purple-light: #818CF8;
+  --purple-dark: #3730A3;
+  --navy: #171153;
+  
+  /* Background */
+  --cream: #FFFBF3;
+  --white: #FFFFFF;
+  
+  /* Pastel fills */
+  --butter: #FEF3C7;
+  --mint: #D1FAE5;
+  --peach: #FED7AA;
+  --lavender: #E9D5FF;
+  --sky: #BAE6FD;
+  --rose: #FECDD3;
+  
+  /* Outline/shadow */
+  --outline: #4A3F5C;
+  
+  /* Text */
+  --text-primary: #171153;
+  --text-muted: #64748B;
+  
+  /* Status */
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --error: #EF4444;
+
+  /* Marketing site */
+  --background: #ffffff;
+  --foreground: #1e293b;
+  --primary: #5b4cdb;
+  --primary-dark: #4338ca;
+  --accent-orange: #f97316;
+  --accent-yellow: #fbbf24;
+  --accent-green: #22c55e;
+  --light-purple: #f0f0ff;
+}
+
+@theme inline {
+  --color-purple: var(--purple);
+  --color-purple-light: var(--purple-light);
+  --color-purple-dark: var(--purple-dark);
+  --color-navy: var(--navy);
+  --color-cream: var(--cream);
+  --color-butter: var(--butter);
+  --color-mint: var(--mint);
+  --color-peach: var(--peach);
+  --color-lavender: var(--lavender);
+  --color-sky: var(--sky);
+  --color-rose: var(--rose);
+  --color-outline: var(--outline);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent-orange: var(--accent-orange);
+  --color-accent-yellow: var(--accent-yellow);
+  --color-accent-green: var(--accent-green);
+  --color-light-purple: var(--light-purple);
+  --color-text-muted: var(--text-muted);
+  --font-display: 'Baloo 2', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+
+body {
+  background: var(--cream);
+  color: var(--navy);
+  font-family: 'Nunito', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Baloo 2', cursive;
+}
+
+/* Animations */
+@keyframes spz-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spz-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+
+@keyframes spz-pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes spz-slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes spz-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spz-sparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+}
+
+.animate-bounce-slow {
+  animation: spz-bounce 2s ease-in-out infinite;
+}
+
+.animate-wiggle {
+  animation: spz-wiggle 0.5s ease-in-out;
+}
+
+.animate-pop {
+  animation: spz-pop 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: spz-slide-up 0.4s ease-out;
+}
+
+.animate-pulse-slow {
+  animation: spz-pulse 2s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: spz-sparkle 1.5s ease-in-out infinite;
+}
+
+/* Calm mode */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Tile styles */
+.tile {
+  @apply rounded-xl px-4 py-3 font-bold text-2xl transition-all duration-200;
+  @apply border-2 border-b-4 border-outline;
+  @apply cursor-pointer select-none;
+}
+
+.tile:hover {
+  @apply -translate-y-0.5;
+}
+
+.tile:active {
+  @apply translate-y-0 border-b-2;
+}
+
+.tile-butter { @apply bg-butter; }
+.tile-mint { @apply bg-mint; }
+.tile-peach { @apply bg-peach; }
+.tile-lavender { @apply bg-lavender; }
+.tile-sky { @apply bg-sky; }
+.tile-rose { @apply bg-rose; }
+
+/* Button styles */
+.btn-primary {
+  @apply bg-purple text-white font-bold px-8 py-4 rounded-full;
+  @apply hover:bg-purple-dark transition-colors;
+  @apply shadow-lg shadow-purple/30;
+  @apply disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply bg-white text-navy font-semibold px-6 py-3 rounded-full;
+  @apply border-2 border-gray-200;
+  @apply hover:bg-gray-50 transition-colors;
+}
+
+/* Card styles */
+.card {
+  @apply bg-white rounded-2xl p-6 shadow-md;
+  @apply border border-gray-100;
+}
+
+.card-dashed {
+  @apply bg-cream rounded-2xl p-6;
+  @apply border-2 border-dashed border-amber-300;
+}
+
+/* Scene (illustration container) */
+.scene {
+  @apply bg-gradient-to-b from-sky/30 to-mint/30;
+  @apply rounded-2xl p-4 relative overflow-hidden;
+  @apply border border-amber-200;
+}
+
+/* Input styles */
+.input-word {
+  @apply text-center text-3xl font-bold py-4 px-6 rounded-xl;
+  @apply border-2 border-amber-200 bg-white;
+  @apply focus:outline-none focus:border-purple focus:ring-2 focus:ring-purple/20;
+}
+
+/* Progress dots */
+.progress-dot {
+  @apply w-3 h-3 rounded-full transition-colors;
+}
+
+.progress-dot-active {
+  @apply bg-purple;
+}
+
+.progress-dot-complete {
+  @apply bg-purple;
+}
+
+.progress-dot-inactive {
+  @apply bg-gray-300;
+}
+
+/* Keyboard */
+.keyboard-key {
+  @apply w-10 h-12 rounded-lg bg-white border-2 border-b-4 border-gray-200;
+  @apply font-bold text-lg text-navy;
+  @apply hover:bg-gray-50 active:border-b-2 active:mt-0.5;
+  @apply transition-all duration-100;
+}
+
+.keyboard-key:active {
+  @apply bg-gray-100;
+}
+
+/* Word magic scene */
+.word-magic {
+  @apply relative min-h-[200px] rounded-2xl overflow-hidden;
+  @apply bg-gradient-to-b from-amber-50 to-amber-100;
+}
+
+/* Badge */
+.badge {
+  @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold;
+}
+
+.badge-purple {
+  @apply bg-purple/10 text-purple;
+}
+
+.badge-green {
+  @apply bg-green-100 text-green-700;
+}
+
+.badge-amber {
+  @apply bg-amber-100 text-amber-700;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E9D5FF;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--purple-light);
+}
