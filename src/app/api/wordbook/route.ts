@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { v4 as uuid } from 'uuid';
 import getDb from '@/lib/db';
 
+type WordProgressRow = Record<string, unknown> & {
+  graphemes: string;
+};
+
 // Save or update word progress
 export async function POST(request: NextRequest) {
   try {
@@ -76,12 +80,11 @@ export async function GET(request: NextRequest) {
     
     query += ' ORDER BY last_seen DESC';
     
-    const words = db.prepare(query).all(...params);
-    
-    // Parse graphemes JSON
-    const parsedWords = words.map((w: Record<string, unknown>) => ({
+    const words = db.prepare(query).all(...params) as WordProgressRow[];
+
+    const parsedWords = words.map((w) => ({
       ...w,
-      graphemes: JSON.parse(w.graphemes as string),
+      graphemes: JSON.parse(w.graphemes),
     }));
     
     return NextResponse.json({ success: true, words: parsedWords });
