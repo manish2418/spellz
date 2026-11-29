@@ -64,7 +64,7 @@ export const LONG_A_LESSON: LessonStep[] = [
     items: LONG_A_WORDS.slice(0, 8), // rain, play, train, stay, day, mail, paint, tray
   },
   {
-    id: 'challenge-ai',
+    id: 'challenge-ai' ,
     type: 'challenge',
     instruction: 'Challenge! Spell what you hear',
     audioInstruction: 'Challenge time! Spell the words you hear. No hints this time.',
