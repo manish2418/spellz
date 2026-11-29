@@ -28,6 +28,7 @@ export default function Lesson() {
     muted,
     submitLessonAnswer,
     nextLessonItem,
+    nextLessonStep,
     setScreen,
   } = useGameStore();
 
@@ -38,6 +39,7 @@ export default function Lesson() {
   const [typedAnswer, setTypedAnswer] = useState('');
   const [selectedTiles, setSelectedTiles] = useState<string[]>([]);
   const [availableTiles, setAvailableTiles] = useState<string[]>([]);
+  const [heardSounds, setHeardSounds] = useState<string[]>([]);
 
   // Reset state when item changes
   useEffect(() => {
@@ -93,6 +95,7 @@ export default function Lesson() {
   };
 
   const handleMeetTap = (sound: string) => {
+    setHeardSounds((prev) => (prev.includes(sound) ? prev : [...prev, sound]));
     if (!muted) {
       speakSound(sound);
     }
@@ -117,20 +120,23 @@ export default function Lesson() {
             </h2>
             <div className="flex justify-center gap-4">
               {['ai', 'ay', 'eigh'].map((sound) => (
-                <motion.button
+                <Tile
                   key={sound}
+                  content={sound}
+                  size="lg"
+                  color="lavender"
+                  selected={heardSounds.includes(sound)}
                   onClick={() => handleMeetTap(sound)}
-                  className="tile tile-lavender text-3xl px-8 py-6"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  {sound}
-                </motion.button>
+                />
               ))}
             </div>
-            <p className="text-gray-600 mt-6">Tap each one to hear the sound.</p>
+            <p className="text-gray-600 mt-6">
+              {heardSounds.length === 3
+                ? 'You heard all three. Tap Next.'
+                : 'Tap each one to hear the sound.'}
+            </p>
             <motion.button
-              onClick={() => nextLessonItem()}
+              onClick={() => nextLessonStep()}
               className="btn-primary mt-8"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}

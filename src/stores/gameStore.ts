@@ -90,6 +90,16 @@ interface GameState {
   reset: () => void;
 }
 
+function lessonItemsForStep(
+  lessonType: 'lesson' | 'bee' | 'review',
+  stepIndex: number,
+  fallback: LessonItem[],
+): LessonItem[] {
+  if (lessonType !== 'lesson') return fallback;
+  const items = LONG_A_LESSON[stepIndex]?.items ?? [];
+  return items.length > 0 ? items : fallback;
+}
+
 const initialState = {
   screen: 'intro' as Screen,
   parent: null,
@@ -281,8 +291,13 @@ export const useGameStore = create<GameState>()(
         
         const currentItem = lessonItems[currentItemIndex];
         if (!currentItem) return;
-        
-        const isCorrect = response.toLowerCase().trim() === currentItem.word.toLowerCase();
+
+        const stepType = LONG_A_LESSON[currentLessonStep]?.type;
+        const expected =
+          stepType === 'find'
+            ? currentItem.graphemes[currentItem.vowelIndex] ?? ''
+            : currentItem.word;
+        const isCorrect = response.toLowerCase().trim() === expected.toLowerCase();
         const newAttempts = currentAttempts + 1;
         const isChallenge = currentLessonStep === 4 || lessonType === 'bee';
         
@@ -354,7 +369,7 @@ export const useGameStore = create<GameState>()(
       },
       
       nextLessonItem: () => {
-        const { currentItemIndex, lessonItems, currentLessonStep } = get();
+        const { currentItemIndex, lessonItems, currentLessonStep, lessonType } = get();
         
         if (currentItemIndex < lessonItems.length - 1) {
           set({
@@ -365,37 +380,38 @@ export const useGameStore = create<GameState>()(
             showFeedback: false,
             feedbackMessage: '',
           });
-        } else {
-          // End of step
-          if (currentLessonStep < 4) {
-            // Move to next step
-            set({
-              currentLessonStep: currentLessonStep + 1,
-              currentItemIndex: 0,
-              currentAttempts: 0,
-              currentHintsUsed: 0,
-              currentResponse: '',
-              showFeedback: false,
-              feedbackMessage: '',
-            });
-          } else {
-            // Lesson complete
-            set({ screen: 'end' });
-          }
-        }
-      },
-      
-      nextLessonStep: () => {
-        const { currentLessonStep } = get();
-        
-        if (currentLessonStep < 4) {
+        } else if (currentLessonStep < 4) {
+          const nextStep = currentLessonStep + 1;
+          const nextItems = lessonItemsForStep(lessonType, nextStep, lessonItems);
           set({
-            currentLessonStep: currentLessonStep + 1,
+            currentLessonStep: nextStep,
             currentItemIndex: 0,
+            lessonItems: nextItems,
             currentAttempts: 0,
             currentHintsUsed: 0,
             currentResponse: '',
             showFeedback: false,
+            feedbackMessage: '',
+          });
+        } else {
+          set({ screen: 'end' });
+        }
+      },
+      
+      nextLessonStep: () => {
+        const { currentLessonStep, lessonType, lessonItems } = get();
+        
+        if (currentLessonStep < 4) {
+          const nextStep = currentLessonStep + 1;
+          set({
+            currentLessonStep: nextStep,
+            currentItemIndex: 0,
+            lessonItems: lessonItemsForStep(lessonType, nextStep, lessonItems),
+            currentAttempts: 0,
+            currentHintsUsed: 0,
+            currentResponse: '',
+            showFeedback: false,
+            feedbackMessage: '',
           });
         } else {
           set({ screen: 'end' });

@@ -58,7 +58,8 @@ export function speak(
       return;
     }
     
-    // Cancel any ongoing speech
+    // Chrome leaves speech paused after cancel, so resume before speaking again.
+    window.speechSynthesis.resume();
     window.speechSynthesis.cancel();
     
     const utterance = new SpeechSynthesisUtterance(text);
@@ -86,9 +87,9 @@ export function speak(
 export function speakSound(sound: string): Promise<void> {
   // Map graphemes to pronunciations
   const pronunciations: Record<string, string> = {
-    'ai': 'long A',
-    'ay': 'long A',
-    'eigh': 'long A',
+    'ai': 'A I says long A',
+    'ay': 'A Y says long A',
+    'eigh': 'E I G H says long A',
     'ee': 'long E',
     'ea': 'long E',
     'oa': 'long O',
