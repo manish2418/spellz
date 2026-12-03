@@ -6,6 +6,7 @@ interface BuddyProps {
   letter: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   animate?: boolean;
+  mood?: 'idle' | 'talk' | 'cheer';
   className?: string;
 }
 
@@ -34,16 +35,23 @@ const SIZE_MAP = {
   xl: { width: 160, height: 200 },
 };
 
-export default function Buddy({ letter, size = 'md', animate = true, className = '' }: BuddyProps) {
+export default function Buddy({ letter, size = 'md', animate = true, mood = 'idle', className = '' }: BuddyProps) {
   const colors = BUDDY_COLORS[letter.toLowerCase()] || BUDDY_COLORS['l'];
   const dimensions = SIZE_MAP[size];
+  const motionTarget = !animate
+    ? undefined
+    : mood === 'talk'
+      ? { scale: [1, 1.07, 0.98, 1], rotate: [0, -3, 3, 0] }
+      : mood === 'cheer'
+        ? { y: [0, -18, 0], rotate: [0, -8, 8, 0] }
+        : { y: [0, -5, 0] };
   
   return (
     <motion.div
       className={`relative ${className}`}
       style={{ width: dimensions.width, height: dimensions.height }}
-      animate={animate ? { y: [0, -5, 0] } : {}}
-      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      animate={motionTarget}
+      transition={{ duration: mood === 'idle' ? 2 : 0.45, repeat: Infinity, ease: 'easeInOut' }}
     >
       {/* Body - Pickle/Capsule shape */}
       <svg

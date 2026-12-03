@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
-import { speak } from '@/audio/audio';
+import { speakParts } from '@/audio/audio';
 import { useGameStore } from '@/stores/gameStore';
 
 interface SpeakerButtonProps {
   text: string;
+  word?: string;
   size?: 'sm' | 'md' | 'lg';
   variant?: 'default' | 'filled';
   className?: string;
@@ -27,6 +28,7 @@ const ICON_SIZE = {
 
 export default function SpeakerButton({
   text,
+  word,
   size = 'md',
   variant = 'default',
   className = '',
@@ -38,7 +40,13 @@ export default function SpeakerButton({
     if (muted || isPlaying) return;
     
     setIsPlaying(true);
-    await speak(text);
+    const parts = word && word.toLowerCase() !== text.toLowerCase()
+      ? [
+          { text: word, rate: 0.74, pitch: 1.12 },
+          { text, rate: 0.9, pitch: 1.05 },
+        ]
+      : [{ text, rate: 0.84, pitch: 1.06 }];
+    await speakParts(parts);
     setIsPlaying(false);
   };
 
@@ -47,7 +55,7 @@ export default function SpeakerButton({
       onClick={handleClick}
       disabled={muted}
       className={`
-        ${SIZE_MAP[size]} rounded-full flex items-center justify-center
+        relative ${SIZE_MAP[size]} rounded-full flex items-center justify-center
         ${variant === 'filled'
           ? 'bg-purple text-white'
           : 'bg-white border-2 border-purple text-purple'
@@ -58,9 +66,17 @@ export default function SpeakerButton({
       `}
       whileHover={!muted ? { scale: 1.05 } : {}}
       whileTap={!muted ? { scale: 0.95 } : {}}
-      animate={isPlaying ? { scale: [1, 1.1, 1] } : {}}
-      transition={{ duration: 0.3, repeat: isPlaying ? Infinity : 0 }}
+      animate={isPlaying ? { scale: [1, 1.08, 1] } : {}}
+      transition={{ duration: 0.45, repeat: isPlaying ? Infinity : 0 }}
     >
+      {isPlaying && (
+        <motion.span
+          className="absolute inset-0 rounded-full border-2 border-purple"
+          initial={{ scale: 1, opacity: 0.7 }}
+          animate={{ scale: 1.7, opacity: 0 }}
+          transition={{ duration: 0.8, repeat: Infinity }}
+        />
+      )}
       <Volume2 className={ICON_SIZE[size]} />
     </motion.button>
   );

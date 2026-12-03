@@ -80,20 +80,66 @@ const ILLUSTRATIONS: Record<string, React.ReactNode> = {
   ),
 };
 
+function wordHue(word: string): number {
+  return [...word].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360;
+}
+
+function GeneratedScene({ word }: { word: string }) {
+  const hue = wordHue(word || 'spell');
+  const blobs = [0, 1, 2];
+
+  return (
+    <svg viewBox="0 0 200 120" className="w-full h-full">
+      {blobs.map((blob) => (
+        <motion.circle
+          key={blob}
+          cx={50 + blob * 50}
+          cy={58}
+          r={18 + blob * 4}
+          fill={`hsl(${(hue + blob * 40) % 360} 80% 72%)`}
+          initial={{ y: 12, scale: 0.6, opacity: 0 }}
+          animate={{ y: [0, -8, 0], scale: 1, opacity: 0.9 }}
+          transition={{ delay: blob * 0.08, duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      ))}
+      <motion.circle
+        cx="100"
+        cy="28"
+        r="8"
+        fill="#FDE68A"
+        animate={{ scale: [1, 1.2, 1] }}
+        transition={{ duration: 1.4, repeat: Infinity }}
+      />
+    </svg>
+  );
+}
+
 export default function Scene({ word, showWord = false, graphemes = [], className = '' }: SceneProps) {
-  const illustration = ILLUSTRATIONS[word.toLowerCase()] || ILLUSTRATIONS.default;
+  const illustration = ILLUSTRATIONS[word.toLowerCase()];
 
   return (
     <div className={`scene relative ${className}`}>
-      {/* Sky decoration */}
-      <div className="absolute top-2 left-4 w-8 h-4 bg-white/60 rounded-full" />
-      <div className="absolute top-4 right-6 w-2 h-2 bg-amber-300 rounded-full" />
+      <motion.div
+        className="absolute top-2 left-4 w-8 h-4 bg-white/60 rounded-full"
+        animate={{ x: [0, 10, 0] }}
+        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.div
+        className="absolute top-4 right-6 w-2 h-2 bg-amber-300 rounded-full"
+        animate={{ scale: [1, 1.4, 1] }}
+        transition={{ duration: 1.6, repeat: Infinity }}
+      />
       
-      {/* Main illustration */}
       <div className="flex items-center justify-center min-h-[150px] p-4">
-        <div className="w-full max-w-[200px]">
-          {illustration}
-        </div>
+        <motion.div
+          key={word}
+          className="w-full max-w-[200px]"
+          initial={{ opacity: 0, scale: 0.85, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+        >
+          {illustration ?? <GeneratedScene word={word} />}
+        </motion.div>
       </div>
       
       {/* Word display */}

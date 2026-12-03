@@ -4,7 +4,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Screen, Child, Parent, Answer, WordProgress, SkillProgress, Buddy, BUDDIES, LessonItem, AnswerOutcome } from '@/types';
 import { PRACTICE_QUESTION, getGradeFromAge } from '@/data/questions';
-import { LONG_A_WORDS, LONG_A_LESSON, SPELLING_SECRET_LESSON, BEE_WORDS, WORLDS } from '@/data/curriculum';
+import { LONG_A_LESSON } from '@/data/curriculum';
+import { generateLongAPlan, generatePracticeSet, rememberWords } from '@/data/wordBank';
 import { runEngine } from '@/engine/engine';
 import { diagnose, hintLine, successLine, determineOutcome, countsAsMastery } from '@/engine/hints';
 
@@ -37,6 +38,8 @@ interface GameState {
   currentLessonStep: number;
   currentItemIndex: number;
   lessonItems: LessonItem[];
+  lessonPlan: LessonItem[][];
+  recentWords: string[];
   lessonType: 'lesson' | 'bee' | 'review';
   
   // Current item state
@@ -75,6 +78,7 @@ interface GameState {
   startLesson: () => void;
   startBee: () => void;
   startReview: () => void;
+  ensureLessonPlan: () => void;
   submitLessonAnswer: (response: string) => void;
   nextLessonItem: () => void;
   nextLessonStep: () => void;
@@ -94,7 +98,9 @@ function lessonItemsForStep(
   lessonType: 'lesson' | 'bee' | 'review',
   stepIndex: number,
   fallback: LessonItem[],
+  plan: LessonItem[][],
 ): LessonItem[] {
+  if (lessonType === 'lesson' && plan[stepIndex]?.length) return plan[stepIndex];
   if (lessonType !== 'lesson') return fallback;
   const items = LONG_A_LESSON[stepIndex]?.items ?? [];
   return items.length > 0 ? items : fallback;
@@ -113,6 +119,8 @@ const initialState = {
   currentLessonStep: 0,
   currentItemIndex: 0,
   lessonItems: [],
+  lessonPlan: [] as LessonItem[][],
+  recentWords: [] as string[],
   lessonType: 'lesson' as const,
   currentAttempts: 0,
   currentHintsUsed: 0,
@@ -223,11 +231,15 @@ export const useGameStore = create<GameState>()(
       },
       
       startLesson: () => {
+        const { recentWords } = get();
+        const plan = generateLongAPlan(recentWords);
         set({
           screen: 'lesson',
           currentLessonStep: 0,
           currentItemIndex: 0,
-          lessonItems: LONG_A_WORDS.slice(0, 8),
+          lessonPlan: plan.steps,
+          lessonItems: plan.steps[0],
+          recentWords: rememberWords(recentWords, plan.used),
           lessonType: 'lesson',
           currentAttempts: 0,
           currentHintsUsed: 0,
@@ -236,13 +248,29 @@ export const useGameStore = create<GameState>()(
           showFeedback: false,
         });
       },
+
+      ensureLessonPlan: () => {
+        const { lessonPlan, recentWords, lessonType, currentLessonStep } = get();
+        if (lessonType !== 'lesson') return;
+        if (lessonPlan.some((step) => step.length > 0)) return;
+        const plan = generateLongAPlan(recentWords);
+        set({
+          lessonPlan: plan.steps,
+          lessonItems: plan.steps[currentLessonStep] ?? plan.steps[0],
+          recentWords: rememberWords(recentWords, plan.used),
+        });
+      },
       
       startBee: () => {
+        const { recentWords } = get();
+        const items = generatePracticeSet(5, recentWords);
         set({
           screen: 'lesson',
-          currentLessonStep: 4, // Challenge step
+          currentLessonStep: 4,
           currentItemIndex: 0,
-          lessonItems: BEE_WORDS,
+          lessonPlan: [],
+          lessonItems: items,
+          recentWords: rememberWords(recentWords, items.map((item) => item.word)),
           lessonType: 'bee',
           currentAttempts: 0,
           currentHintsUsed: 0,
@@ -268,7 +296,7 @@ export const useGameStore = create<GameState>()(
           screen: 'lesson',
           currentLessonStep: 3, // Spell step
           currentItemIndex: 0,
-          lessonItems: items.length > 0 ? items : LONG_A_WORDS.slice(0, 5),
+          lessonItems: items.length > 0 ? items : generatePracticeSet(5, get().recentWords),
           lessonType: 'review',
           currentAttempts: 0,
           currentHintsUsed: 0,
@@ -369,7 +397,7 @@ export const useGameStore = create<GameState>()(
       },
       
       nextLessonItem: () => {
-        const { currentItemIndex, lessonItems, currentLessonStep, lessonType } = get();
+        const { currentItemIndex, lessonItems, currentLessonStep, lessonType, lessonPlan } = get();
         
         if (currentItemIndex < lessonItems.length - 1) {
           set({
@@ -382,7 +410,7 @@ export const useGameStore = create<GameState>()(
           });
         } else if (currentLessonStep < 4) {
           const nextStep = currentLessonStep + 1;
-          const nextItems = lessonItemsForStep(lessonType, nextStep, lessonItems);
+          const nextItems = lessonItemsForStep(lessonType, nextStep, lessonItems, lessonPlan);
           set({
             currentLessonStep: nextStep,
             currentItemIndex: 0,
@@ -399,14 +427,14 @@ export const useGameStore = create<GameState>()(
       },
       
       nextLessonStep: () => {
-        const { currentLessonStep, lessonType, lessonItems } = get();
+        const { currentLessonStep, lessonType, lessonItems, lessonPlan } = get();
         
         if (currentLessonStep < 4) {
           const nextStep = currentLessonStep + 1;
           set({
             currentLessonStep: nextStep,
             currentItemIndex: 0,
-            lessonItems: lessonItemsForStep(lessonType, nextStep, lessonItems),
+            lessonItems: lessonItemsForStep(lessonType, nextStep, lessonItems, lessonPlan),
             currentAttempts: 0,
             currentHintsUsed: 0,
             currentResponse: '',
@@ -449,6 +477,12 @@ export const useGameStore = create<GameState>()(
         assessmentAnswers: state.assessmentAnswers,
         placementResult: state.placementResult,
         wordbook: state.wordbook,
+        recentWords: state.recentWords,
+        lessonPlan: state.lessonPlan,
+        lessonItems: state.lessonItems,
+        lessonType: state.lessonType,
+        currentLessonStep: state.currentLessonStep,
+        currentItemIndex: state.currentItemIndex,
         calmMode: state.calmMode,
         muted: state.muted,
         isPaid: state.isPaid,
